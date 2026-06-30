@@ -1,35 +1,45 @@
-# AI-powered Physiotherapy and Rehabilitation Platform
+# PostureMed AI – Computer Vision Based Physiotherapy Assessment Platform
 
-A real-time computer vision system that monitors patient posture 
-during physiotherapy exercises using a webcam or uploaded media.
-
+![License](https://img.shields.io/badge/License-MIT-yellow)
+![Stars](https://img.shields.io/github/stars/gurleen26/Patient-Posture-Monitoring?style=social)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.35-green)
 ![FastAPI](https://img.shields.io/badge/FastAPI-latest-teal)
-![OpenCV](https://img.shields.io/badge/OpenCV-latest-red)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.35-green)
+
+PostureMed AI is an intelligent physiotherapy assessment platform that uses MediaPipe BlazePose, FastAPI, OpenCV, and LLM-powered clinical feedback to evaluate patient posture in real time from live camera streams, images, and videos.
 
 ---
 
-## What it does
+## Features
 
-- Detects 33 body landmarks using MediaPipe BlazePose
-- Calculates joint angles at knee, spine, and shoulder on both sides
-- Flags incorrect posture based on exercise-specific thresholds
-- Detects bilateral asymmetry between left and right body sides
-- Provides real-time voice feedback using pyttsx3
-- Streams live annotated webcam feed to browser via WebSocket
-- Accepts image and video uploads for offline analysis
-- Medical-themed web dashboard served via FastAPI
+- Real-time posture monitoring using webcam
+- Image and video posture assessment
+- MediaPipe BlazePose (33 landmark detection)
+- Exercise-specific posture evaluation
+- Joint angle calculation for knees, spine, and shoulders
+- Bilateral asymmetry detection
+- Temporal smoothing to reduce landmark jitter
+- Landmark visibility filtering
+- AI-generated clinical feedback using Llama 3.3-70B (Groq API)
+- Voice correction feedback using pyttsx3
+- Patient session history stored in SQLite
+- Interactive clinical dashboard
+- REST API built with FastAPI
+- WebSocket live streaming
+- PDF report generation (if implemented)
 
 ---
 
-## Demo
+## Screenshots
 
-| Live camera mode | Upload mode |
-|---|---|
-| Real-time skeleton overlay | Annotated image with angle values |
-| Joint angles updating live | Clinical note and correction alerts |
-| Voice correction feedback | Exercise-specific threshold analysis |
+![Dashboard Screenshot](screenshots/main.png)
+
+![Live Camera ](screenshots/camera.png)
+
+![Upload Analysis](screenshots/upload.png)
+
+![Patients](screenshots/patients.png)
+
 
 ---
 
@@ -37,38 +47,60 @@ during physiotherapy exercises using a webcam or uploaded media.
 
 | Technology | Purpose |
 |---|---|
-| MediaPipe 0.10.35 | Pose estimation — 33 body landmarks |
-| OpenCV | Video capture and frame processing |
-| NumPy | Vector math and angle calculation |
-| FastAPI | REST API and WebSocket server |
-| Uvicorn | ASGI server |
-| pyttsx3 | Offline text to speech |
-| HTML/CSS/JS | Medical themed web frontend |
+| FastAPI | REST API |
+| MediaPipe BlazePose | Pose estimation |
+| OpenCV | Image processing |
+| NumPy | Angle computation |
+| SQLite | Patient session storage |
+| WebSocket | Live video streaming |
+| Groq API | LLM inference |
+| Llama 3.3-70B | Clinical feedback |
+| HTML/CSS/JavaScript | Frontend |
+| pyttsx3 | Voice feedback |
+
+---
+
+## Architecture
+
+```
+Camera / Image / Video
+        │
+        ▼
+MediaPipe BlazePose
+        │
+        ▼
+Joint Angle Calculation
+        │
+        ▼
+Exercise Analyzer
+        │
+        ├────────────► SQLite
+        │
+        ├────────────► Groq LLM
+        │
+        ▼
+FastAPI
+        │
+        ▼
+Clinical Dashboard
+```
 
 ---
 
 ## Project Structure
 
 ```
-PostureMed-CV/
-├── src/
-│   ├── pose.py        MediaPipe wrapper
-│   ├── angles.py      Joint angle calculation + smoothing + asymmetry
-│   ├── analyzer.py    Posture analysis + exercise thresholds
-│   ├── feedback.py    OpenCV overlay drawing
-│   ├── capture.py     Camera and file capture
-│   └── voice.py       Voice feedback with cooldown
-├── modes/
-│   ├── live_mode.py   Terminal live camera mode
-│   └── upload_mode.py Terminal upload mode
+Patient-Posture-Monitoring/
+├── backend/
+│   ├── ai/
+│   ├── api/
+│   ├── core/
+│   └── database/
 ├── frontend/
-│   └── posture_monitor.html
-├── models/            Downloaded MediaPipe task file
-├── output/            Processed results
-├── api.py             FastAPI server
-├── main.py            Terminal entry point
-├── config.py          All settings and thresholds
-└── requirements.txt
+├── models/
+├── output/
+├── requirements.txt
+└── README.md
 ```
 
 ---
@@ -76,8 +108,8 @@ PostureMed-CV/
 ## Installation
 
 ```bash
-git clone https://github.com/yourusername/PostureMed-CV.git
-cd PostureMed-CV
+git clone https://github.com/gurleen26/Patient-Posture-Monitoring.git
+cd Patient-Posture-Monitoring
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 source .venv/bin/activate     # Mac/Linux
@@ -90,7 +122,7 @@ pip install -r requirements.txt
 
 ### Web mode (recommended)
 ```bash
-uvicorn api:app --reload --host 0.0.0.0 --port 8000
+uvicorn backend.api.api:app --reload --host 0.0.0.0 --port 8000
 ```
 Open `http://localhost:8000` in your browser.
 
@@ -119,9 +151,9 @@ Each exercise has configurable angle thresholds in `config.py`:
 
 ```python
 EXERCISES = {
-    "squat":    {"knee_min": 70, "knee_max": 110, "spine_min": 140},
-    "standing": {"knee_min": 160, "knee_max": 180, "spine_min": 155},
-    "lunge":    {"knee_min": 75, "knee_max": 105, "spine_min": 150},
+    "squat":    {"knee_min": 80, "knee_max": 110, "spine_min": 140},
+    "standing": {"knee_min": 165, "knee_max": 180, "spine_min": 160},
+    "lunge":    {"knee_min": 80, "knee_max": 105, "spine_min": 155},
     # ... more exercises
 }
 ```
@@ -133,6 +165,12 @@ EXERCISES = {
 - Landmark visibility filtering at 0.5 confidence
 - Exercise-specific thresholds
 - Real-time voice feedback
+
+---
+
+## AI Clinical Feedback
+
+PostureMed AI integrates the Groq API with Llama 3.3-70B to automatically generate physiotherapy recommendations based on detected posture errors, measured joint angles, posture score, confidence, and exercise type.
 
 ---
 
@@ -155,22 +193,33 @@ Standing · Squat · Lunge · Shoulder raise · Bridge · Warrior pose
 
 ---
 
+## Deployment
+
+- AWS EC2 (Ubuntu)
+- Nginx reverse proxy
+- Uvicorn ASGI server
+- Systemd service
+
+---
+
 ## Limitations
 
-- Optimised for side view — front view gives less accurate spine angles
-- Thresholds are rule-based, not learned from clinical data
-- No patient session history database yet
-- Voice feedback requires system audio output
+- Designed primarily for side-view assessment
+- Rule-based thresholds rather than clinician-trained ML models
+- Single-person pose estimation
+- Performance depends on lighting and camera angle
 
 ---
 
 ## Future work
 
-- Patient progress database using SQLite
-- Rep counter for exercise repetitions  
-- 3D angle calculation using depth camera
-- ML classifier replacing rule-based thresholds
-- Mobile app deployment
+- Multi-patient authentication
+- Cloud deployment on AWS EC2
+- PostgreSQL database
+- Rep counting
+- Exercise recommendation engine
+- Mobile application
+- Fine-tuned clinical posture model
 
 ---
 
