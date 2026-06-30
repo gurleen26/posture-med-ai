@@ -1,4 +1,4 @@
-# PostureMed — Patient Posture Monitoring System
+# AI-powered Physiotherapy and Rehabilitation Platform
 
 A real-time computer vision system that monitors patient posture 
 during physiotherapy exercises using a webcam or uploaded media.

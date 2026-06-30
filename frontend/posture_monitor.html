@@ -1,831 +1,828 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>PostureMed — AI Physiotherapy Assistant</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#f7f9fc;
-  --white:#ffffff;
-  --surface:#eef2f7;
-  --border:#dde4ee;
-  --border2:#c8d4e3;
-  --blue:#1652a0;
-  --blue-light:#2166c4;
-  --blue-pale:#deeaf9;
-  --teal:#0a8a78;
-  --teal-light:#12b49f;
-  --teal-pale:#d3f0eb;
-  --red:#c0392b;
-  --red-pale:#fde8e6;
-  --amber:#b45309;
-  --amber-pale:#fef3c7;
-  --purple:#6d28d9;
-  --purple-pale:#ede9fe;
-  --text:#111827;
-  --text2:#374151;
-  --muted:#6b7280;
-  --font:'Inter',sans-serif;
-  --mono:'JetBrains Mono',monospace;
-  --radius:10px;
-  --shadow:0 2px 12px rgba(0,0,0,.07);
-  --shadow-lg:0 8px 32px rgba(0,0,0,.10);
-}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;font-size:14px}
-
-/* ── LAYOUT ── */
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-@media(max-width:900px){.app{grid-template-columns:1fr}}
-
-/* ── SIDEBAR ── */
-.sidebar{background:var(--blue);color:#fff;display:flex;flex-direction:column;padding:0;position:sticky;top:0;height:100vh;overflow-y:auto}
-.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
-.logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.logo-icon{width:36px;height:36px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
-.logo-name{font-size:18px;font-weight:800;letter-spacing:-.4px}
-.logo-name em{font-style:normal;color:#7dd3fc}
-.logo-sub{font-size:10px;font-family:var(--mono);color:rgba(255,255,255,.45);letter-spacing:.06em}
-
-.sidebar-section{padding:20px 16px 8px;font-size:10px;font-family:var(--mono);color:rgba(255,255,255,.35);letter-spacing:.1em;text-transform:uppercase}
-.sidebar-nav{padding:0 12px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;margin-bottom:2px}
-.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
-.nav-item .nav-icon{width:20px;text-align:center;font-size:15px;flex-shrink:0}
-.nav-badge{margin-left:auto;font-size:10px;font-family:var(--mono);background:rgba(255,255,255,.2);padding:2px 7px;border-radius:10px}
-
-.sidebar-bottom{margin-top:auto;padding:16px;border-top:1px solid rgba(255,255,255,.1)}
-.sys-status{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,.6)}
-.sys-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.85)}}
-
-@media(max-width:900px){.sidebar{display:none}}
-
-/* ── MAIN CONTENT ── */
-.content{display:flex;flex-direction:column;min-height:100vh}
-
-/* ── TOPBAR ── */
-.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.topbar-title{font-size:15px;font-weight:700;color:var(--text)}
-.topbar-title span{color:var(--muted);font-weight:400;margin-left:6px;font-size:13px}
-.topbar-right{display:flex;align-items:center;gap:12px}
-.topbar-badge{font-family:var(--mono);font-size:10px;background:var(--blue-pale);color:var(--blue);border:1px solid #b8d4ef;padding:4px 10px;border-radius:5px;font-weight:500}
-.topbar-badge.ai{background:var(--purple-pale);color:var(--purple);border-color:#c4b5fd}
-
-/* ── PAGE BODY ── */
-.page{padding:32px;flex:1}
-.page-section{display:none}
-.page-section.active{display:block}
-
-/* ── CARDS ── */
-.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.card-title{font-size:13px;font-weight:700;color:var(--text)}
-.card-subtitle{font-size:11px;font-family:var(--mono);color:var(--muted);margin-top:2px}
-.card-body{padding:20px}
-
-/* ── STAT CARDS ── */
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
-@media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr)}}
-.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.stat-card:nth-child(1)::before{background:var(--blue)}
-.stat-card:nth-child(2)::before{background:var(--teal)}
-.stat-card:nth-child(3)::before{background:var(--amber)}
-.stat-card:nth-child(4)::before{background:var(--purple)}
-.stat-icon{font-size:22px;margin-bottom:10px}
-.stat-val{font-size:28px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;color:var(--text)}
-.stat-label{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
-
-/* ── MODE CARDS ── */
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
-@media(max-width:600px){.mode-grid{grid-template-columns:1fr}}
-.mode-card{background:var(--white);border:2px solid var(--border);border-radius:12px;padding:24px;cursor:pointer;transition:all .2s;position:relative}
-.mode-card:hover{border-color:var(--blue);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
-.mode-card.upload-card:hover{border-color:var(--teal)}
-.mode-card .mode-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
-.live-card .mode-icon{background:var(--blue-pale)}
-.upload-card .mode-icon{background:var(--teal-pale)}
-.mode-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
-.mode-card p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px}
-.mode-tag{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;display:inline-block}
-.live-card .mode-tag{background:var(--blue-pale);color:var(--blue);border:1px solid #b8d4ef}
-.upload-card .mode-tag{background:var(--teal-pale);color:var(--teal);border:1px solid #a8ddd8}
-.mode-arrow{position:absolute;top:20px;right:20px;color:var(--border2);font-size:18px;transition:color .2s}
-.mode-card:hover .mode-arrow{color:var(--blue)}
-.upload-card:hover .mode-arrow{color:var(--teal)}
-
-/* ── PANELS ── */
-.panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
-.panel-label{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-.panel-label::before{content:'';width:3px;height:13px;background:var(--blue);border-radius:2px;display:inline-block;flex-shrink:0}
-.panel-label.teal::before{background:var(--teal)}
-.panel-label.purple::before{background:var(--purple)}
-
-/* ── METRICS ── */
-.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-@media(max-width:600px){.metrics-row{grid-template-columns:repeat(2,1fr)}}
-.metric-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
-.metric-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
-.metric-num{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-1px}
-.metric-num.good{color:var(--teal)}
-.metric-num.warn{color:var(--amber)}
-.metric-num.bad{color:var(--red)}
-.metric-num.idle{color:var(--border2)}
-.metric-unit{font-size:12px;font-weight:400;color:var(--muted)}
-
-/* ── STATUS BARS ── */
-.status-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;width:100%;margin-bottom:10px}
-.status-pill.good{background:var(--teal-pale);color:var(--teal);border:1.5px solid #a8ddd8}
-.status-pill.bad{background:var(--red-pale);color:var(--red);border:1.5px solid #f5c6c2}
-.status-pill.idle{background:var(--surface);color:var(--muted);border:1.5px solid var(--border)}
-.status-pill.warn{background:var(--amber-pale);color:var(--amber);border:1.5px solid #fcd34d}
-
-/* ── AI FEEDBACK BOX ── */
-.ai-feedback-box{background:linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 100%);border:1px solid #3730a3;border-radius:10px;padding:18px 20px;margin-top:12px;position:relative;overflow:hidden}
-.ai-feedback-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#818cf8,#38bdf8,#34d399)}
-.ai-feedback-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.ai-chip{font-size:10px;font-family:var(--mono);background:rgba(129,140,248,.2);color:#a5b4fc;border:1px solid rgba(129,140,248,.3);padding:3px 8px;border-radius:4px;letter-spacing:.04em}
-.ai-model{font-size:10px;font-family:var(--mono);color:rgba(255,255,255,.3)}
-.ai-feedback-text{font-size:13px;color:rgba(255,255,255,.85);line-height:1.75;font-style:italic}
-.ai-feedback-text.loading{color:rgba(255,255,255,.35);font-style:normal}
-.ai-typing{display:inline-block;width:8px;height:14px;background:#818cf8;border-radius:2px;animation:typing .7s infinite alternate;margin-left:4px;vertical-align:middle}
-@keyframes typing{from{opacity:1}to{opacity:.2}}
-
-/* ── ALERT BOX ── */
-.alert-clinical{background:var(--amber-pale);border:1.5px solid #fcd34d;border-radius:8px;padding:12px 14px;font-size:12px;font-family:var(--mono);color:var(--amber);line-height:1.7;display:flex;gap:10px;align-items:flex-start;margin-top:10px}
-
-/* ── UPLOAD ── */
-.drop-zone{border:2px dashed var(--border2);border-radius:10px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg)}
-.drop-zone:hover,.drop-zone.dragover{border-color:var(--teal);background:var(--teal-pale)}
-.drop-icon{font-size:32px;margin-bottom:10px;display:block;transition:transform .2s}
-.drop-zone:hover .drop-icon{transform:translateY(-4px)}
-.drop-zone h4{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:4px}
-.drop-zone p{font-family:var(--mono);font-size:11px;color:var(--muted)}
-input[type=file]{display:none}
-
-/* ── BUTTONS ── */
-.btn{font-family:var(--font);font-weight:600;font-size:13px;padding:9px 20px;border-radius:7px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
-.btn-primary{background:var(--blue);color:#fff}
-.btn-primary:hover{background:var(--blue-light);box-shadow:0 4px 14px rgba(22,82,160,.3)}
-.btn-teal{background:var(--teal);color:#fff}
-.btn-teal:hover{background:var(--teal-light);box-shadow:0 4px 14px rgba(10,138,120,.3)}
-.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border2)}
-.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
-.btn-purple{background:var(--purple);color:#fff}
-.btn-purple:hover{opacity:.9}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none!important}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-
-/* ── PILLS ── */
-.pill{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:4px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
-.pill-blue{background:var(--blue-pale);color:var(--blue);border:1px solid #b8d4ef}
-.pill-teal{background:var(--teal-pale);color:var(--teal);border:1px solid #a8ddd8}
-.pill-red{background:var(--red-pale);color:var(--red);border:1px solid #f5c6c2}
-.pill-idle{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
-.pill-purple{background:var(--purple-pale);color:var(--purple);border:1px solid #c4b5fd}
-
-/* ── SELECT ── */
-.field-label{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:6px;font-weight:500}
-select{font-family:var(--mono);font-size:12px;padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);color:var(--text);width:100%;cursor:pointer;transition:border-color .2s;outline:none}
-select:focus{border-color:var(--blue)}
-
-/* ── LIVE FEED ── */
-.live-feed-wrap{position:relative;border-radius:10px;overflow:hidden;background:#080f1d;margin-bottom:14px;display:none}
-.live-feed-wrap img{width:100%;display:block;border-radius:10px}
-.live-badge{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:10px;background:rgba(192,57,43,.9);color:#fff;padding:4px 9px;border-radius:4px;display:flex;align-items:center;gap:5px}
-.live-badge-dot{width:6px;height:6px;border-radius:50%;background:#fca5a5;animation:pulse 1s infinite}
-
-/* ── SESSIONS TABLE ── */
-.sessions-table{width:100%;border-collapse:collapse;font-size:12px}
-.sessions-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:8px 12px;border-bottom:2px solid var(--border);font-weight:500}
-.sessions-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
-.sessions-table tr:hover td{background:var(--surface)}
-.sessions-table tr:last-child td{border-bottom:none}
-.session-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px}
-.session-status.good{background:var(--teal-pale);color:var(--teal)}
-.session-status.bad{background:var(--red-pale);color:var(--red)}
-.session-issues{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6}
-
-/* ── TECH STACK ── */
-.stack-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-@media(max-width:700px){.stack-grid{grid-template-columns:repeat(2,1fr)}}
-.stack-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;transition:all .2s;position:relative;overflow:hidden}
-.stack-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.stack-card:nth-child(1)::before{background:var(--blue)}
-.stack-card:nth-child(2)::before{background:var(--teal)}
-.stack-card:nth-child(3)::before{background:var(--amber)}
-.stack-card:nth-child(4)::before{background:var(--purple)}
-.stack-card:nth-child(5)::before{background:#059669}
-.stack-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
-.stack-name{font-size:13px;font-weight:700;margin-bottom:4px;color:var(--text)}
-.stack-role{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6}
-
-/* ── HERO CANVAS ── */
-.hero-block{background:linear-gradient(135deg,var(--blue) 0%,#0e3a6e 100%);border-radius:12px;overflow:hidden;margin-bottom:28px;position:relative}
-.hero-content{padding:36px 36px 0;color:#fff;display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:end}
-@media(max-width:800px){.hero-content{grid-template-columns:1fr;padding-bottom:24px}}
-.hero-eyebrow{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.5);margin-bottom:10px;letter-spacing:.06em}
-.hero-title{font-size:clamp(22px,2.8vw,34px);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:12px}
-.hero-title em{font-style:normal;color:#7dd3fc}
-.hero-desc{font-size:13px;color:rgba(255,255,255,.65);line-height:1.8;margin-bottom:20px;max-width:420px;font-family:var(--mono);font-weight:300}
-.hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
-.btn-hero-white{background:#fff;color:var(--blue);font-family:var(--font);font-weight:700;font-size:13px;padding:10px 20px;border:none;border-radius:7px;cursor:pointer;transition:all .2s}
-.btn-hero-white:hover{background:#e8f2ff;transform:translateY(-1px)}
-.btn-hero-outline{background:transparent;color:#fff;font-family:var(--font);font-weight:600;font-size:13px;padding:10px 20px;border:1.5px solid rgba(255,255,255,.3);border-radius:7px;cursor:pointer;transition:all .2s}
-.btn-hero-outline:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
-.hero-canvas-wrap{position:relative;align-self:end}
-.hero-canvas-wrap canvas{display:block;border-radius:10px 10px 0 0}
-.hud-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 0 0}
-.hud-box{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px}
-.hud-lbl{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.4);margin-bottom:3px}
-.hud-val{font-family:var(--mono);font-size:15px;font-weight:600;color:#7dd3fc}
-
-/* ── SPINNER ── */
-.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
-.spinner-dark{border-color:rgba(0,0,0,.15);border-top-color:var(--blue)}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ── PAGE HEADER ── */
-.pg-header{margin-bottom:24px}
-.pg-header h1{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
-.pg-header p{font-size:13px;color:var(--muted)}
-
-/* ── RESULT IMAGE ── */
-.result-image{width:100%;height:auto;border-radius:8px;display:block;border:1px solid var(--border)}
-
-/* ── DIVIDER ── */
-.divider{height:1px;background:var(--border);margin:20px 0}
-
-/* ── EMPTY STATE ── */
-.empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
-.empty-state .empty-icon{font-size:36px;margin-bottom:12px;opacity:.5}
-.empty-state p{font-size:13px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostureMed AI · Clinical Physiotherapy Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-<div class="app">
+  <div class="app">
 
-  <!-- ── SIDEBAR ── -->
-  <aside class="sidebar">
-    <div class="sidebar-logo">
-      <div class="logo-mark">
-        <div class="logo-icon">🏥</div>
-        <div class="logo-name">Posture<em>Med</em></div>
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">
+          <div class="logo-icon">🏥</div>
+          <div class="logo-name">Posture<em>Med</em></div>
+        </div>
+        <div class="logo-sub">AI Physiotherapy Assistant</div>
+        <span class="sidebar-version">⬡ CV Platform v1.0 · Clinical Edition</span>
       </div>
-      <div class="logo-sub">AI Physiotherapy Assistant</div>
-    </div>
 
-    <div class="sidebar-section">Navigation</div>
-    <nav class="sidebar-nav">
-      <div class="nav-item active" onclick="showPage('dashboard')">
-        <span class="nav-icon">⬛</span> Dashboard
-      </div>
-      <div class="nav-item" onclick="showPage('live')">
-        <span class="nav-icon">📷</span> Live Camera
-        <span class="nav-badge" id="live-nav-badge">off</span>
-      </div>
-      <div class="nav-item" onclick="showPage('upload')">
-        <span class="nav-icon">📁</span> Upload Analysis
-      </div>
-      <div class="nav-item" onclick="showPage('sessions')">
-        <span class="nav-icon">🗂</span> Session History
-      </div>
-    </nav>
+      <div class="sidebar-section">Navigation</div>
+      <nav class="sidebar-nav">
 
-    <div class="sidebar-section">Stack</div>
-    <nav class="sidebar-nav">
-      <div class="nav-item" style="cursor:default;pointer-events:none;opacity:.7">
-        <span class="nav-icon">🦴</span> MediaPipe BlazePose
-      </div>
-      <div class="nav-item" style="cursor:default;pointer-events:none;opacity:.7">
-        <span class="nav-icon">🤖</span> Groq · Llama 3.3
-      </div>
-      <div class="nav-item" style="cursor:default;pointer-events:none;opacity:.7">
-        <span class="nav-icon">⚡</span> FastAPI · WebSocket
-      </div>
-    </nav>
+        <div id="nav-dashboard" class="nav-item active" onclick="showPage('dashboard')" tabindex="0" role="button">
+          <span class="nav-icon">⬛</span>
+          Dashboard
+        </div>
 
-    <div class="sidebar-bottom">
-      <div class="sys-status">
-        <div class="sys-dot"></div>
-        System online · CV v1.0
+        <div id="nav-patients" class="nav-item" onclick="showPage('patients')" tabindex="0" role="button">
+          <span class="nav-icon">👨‍⚕️</span>
+          Patients
+        </div>
+
+        <div id="nav-live" class="nav-item" onclick="showPage('live')" tabindex="0" role="button">
+          <span class="nav-icon">📷</span>
+          Live Camera
+          <span class="nav-badge" id="live-nav-badge">off</span>
+        </div>
+
+        <div id="nav-upload" class="nav-item" onclick="showPage('upload')" tabindex="0" role="button">
+          <span class="nav-icon">📁</span>
+          Upload Analysis
+        </div>
+
+        <div id="nav-sessions" class="nav-item" onclick="showPage('sessions')" tabindex="0" role="button">
+          <span class="nav-icon">🗂</span>
+          Session History
+        </div>
+
+      </nav>
+
+      <div class="sidebar-section">AI Stack</div>
+      <nav class="sidebar-nav" aria-label="Technology stack">
+        <div class="sidebar-stack-item">
+          <div class="sidebar-stack-dot" style="background:#60a5fa"></div>
+          MediaPipe BlazePose
+        </div>
+        <div class="sidebar-stack-item">
+          <div class="sidebar-stack-dot" style="background:#a78bfa"></div>
+          Groq · Llama 3.3-70B
+        </div>
+        <div class="sidebar-stack-item">
+          <div class="sidebar-stack-dot" style="background:#34d399"></div>
+          FastAPI · WebSocket
+        </div>
+        <div class="sidebar-stack-item">
+          <div class="sidebar-stack-dot" style="background:#fbbf24"></div>
+          OpenCV · SQLite
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sys-status" aria-live="polite">
+          <div class="sys-dot"></div>
+          System online · CV v1.0
+        </div>
       </div>
-    </div>
-  </aside>
+    </aside>
 
-  <!-- ── MAIN CONTENT ── -->
-  <div class="content">
+    <!-- ── MAIN CONTENT ── -->
+    <div class="content">
 
-    <!-- Topbar -->
-    <header class="topbar">
-      <div class="topbar-title">PostureMed <span id="page-subtitle">Dashboard</span></div>
-      <div class="topbar-right">
-        <span class="topbar-badge ai">🤖 AI-powered · Groq LLM</span>
-        <span class="topbar-badge">MediaPipe 0.10</span>
-      </div>
-    </header>
+      <!-- Topbar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <div class="topbar-title">PostureMed <span id="page-subtitle">Dashboard</span></div>
+          <div class="topbar-breadcrumb" aria-label="Current section">
+            <span>🏥</span>
+            <span id="breadcrumb-text">Dashboard</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="tb-badge ai" role="status">
+            <div class="tb-dot"></div> Groq LLM · Active
+          </div>
+          <div class="tb-badge cv">
+            <div class="tb-dot" style="animation:none"></div> MediaPipe 0.10
+          </div>
+        </div>
+      </header>
 
-    <!-- ── DASHBOARD PAGE ── -->
-    <div class="page page-section active" id="page-dashboard">
-      <!-- Hero -->
-      <div class="hero-block">
-        <div class="hero-content">
-          <div>
-            <div class="hero-eyebrow">REAL-TIME PHYSIOTHERAPY AI</div>
-            <h1 class="hero-title">Smart <em>posture monitoring</em><br>powered by AI feedback</h1>
-            <p class="hero-desc">Skeletal tracking · Joint angle analysis · LLM clinical assessment · Live &amp; upload modes</p>
-            <div class="hero-btns">
-              <button class="btn-hero-white" onclick="showPage('live')">▶ Start live camera</button>
-              <button class="btn-hero-outline" onclick="showPage('upload')">↑ Upload patient file</button>
+      <!-- ══════════════════════════════════════════════
+         DASHBOARD PAGE
+    ══════════════════════════════════════════════ -->
+      <main class="page page-section active" id="page-dashboard" role="main" aria-label="Dashboard">
+
+        <!-- Hero -->
+        <div class="hero-block fade-up">
+          <div class="hero-content">
+            <div>
+              <div class="hero-eyebrow">
+                <div class="hero-status-dot"></div>
+                REAL-TIME PHYSIOTHERAPY AI · CLINICAL PLATFORM
+              </div>
+              <h1 class="hero-title">
+                Smart <em>posture monitoring</em><br>powered by <strong>AI insight</strong>
+              </h1>
+              <p class="hero-desc">
+                33-landmark skeletal tracking · Instant joint angle analysis · LLM clinical assessment via Groq · Live
+                webcam &amp; upload modes — built for physiotherapy clinics.
+              </p>
+              <div class="hero-feature-chips">
+                <span class="hero-chip"><span class="hero-chip-dot blue"></span> Real-time tracking</span>
+                <span class="hero-chip"><span class="hero-chip-dot teal"></span> Clinical assessment</span>
+                <span class="hero-chip"><span class="hero-chip-dot purple"></span> AI-powered feedback</span>
+                <span class="hero-chip"><span class="hero-chip-dot amber"></span> Session logging</span>
+              </div>
+              <div class="hero-btns">
+                <button class="btn-hero-primary" onclick="showPage('live')">▶ Start live camera</button>
+                <button class="btn-hero-secondary" onclick="showPage('upload')">↑ Upload patient file</button>
+              </div>
+            </div>
+            <div class="hero-canvas-wrap">
+              <canvas id="hero-canvas" width="320" height="220"
+                aria-label="Animated skeletal tracking preview"></canvas>
+              <div class="hud-strip">
+                <div class="hud-box">
+                  <div class="hud-lbl">Knee</div>
+                  <div class="hud-val" id="h-knee">--°</div>
+                </div>
+                <div class="hud-box">
+                  <div class="hud-lbl">Spine</div>
+                  <div class="hud-val" id="h-spine">--°</div>
+                </div>
+                <div class="hud-box">
+                  <div class="hud-lbl">Status</div>
+                  <div class="hud-val" id="h-status" style="color:#4ade80">--</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="hero-canvas-wrap">
-            <canvas id="hero-canvas" width="320" height="220" style="opacity:.9"></canvas>
-            <div class="hud-strip">
-              <div class="hud-box"><div class="hud-lbl">Knee</div><div class="hud-val" id="h-knee">--°</div></div>
-              <div class="hud-box"><div class="hud-lbl">Spine</div><div class="hud-val" id="h-spine">--°</div></div>
-              <div class="hud-box"><div class="hud-lbl">Status</div><div class="hud-val" id="h-status" style="color:#4ade80">--</div></div>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="stats-row fade-up fade-up-1">
+          <div class="stat-card" title="Total physiotherapy sessions analysed">
+            <div class="stat-card-top">
+              <div class="stat-icon-wrap">🗂</div>
+              <span class="stat-trend up">↑ 12%</span>
             </div>
+            <div class="stat-val" id="totalSessions">0</div>
+            <div class="stat-label">Total Sessions</div>
+          </div>
+          <div class="stat-card" title="Average posture correctness score">
+            <div class="stat-card-top">
+              <div class="stat-icon-wrap">📐</div>
+              <span class="stat-trend up">↑ 4%</span>
+            </div>
+            <div class="stat-val" id="avgScore">0%</div>
+            <div class="stat-label">Avg Posture Score</div>
+          </div>
+          <div class="stat-card" title="Live camera monitoring status">
+            <div class="stat-card-top">
+              <div class="stat-icon-wrap">📷</div>
+              <span class="stat-trend neutral" id="cam-trend">Idle</span>
+            </div>
+            <div class="stat-val" id="cameraStatus">OFF</div>
+            <div class="stat-label">Camera Status</div>
+          </div>
+          <div class="stat-card" title="AI clinical feedback reports generated">
+            <div class="stat-card-top">
+              <div class="stat-icon-wrap">🤖</div>
+              <span class="stat-trend up">↑ 8%</span>
+            </div>
+            <div class="stat-val" id="aiReports">0</div>
+            <div class="stat-label">AI Feedbacks</div>
+          </div>
+          <div class="stat-card" title="Supported exercise types">
+            <div class="stat-card-top">
+              <div class="stat-icon-wrap">🦴</div>
+              <span class="stat-trend neutral">Stable</span>
+            </div>
+            <div class="stat-val" id="exerciseCount">0</div>
+            <div class="stat-label">Exercise Types</div>
           </div>
         </div>
-      </div>
 
-      <!-- Stats -->
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-icon">🦴</div><div class="stat-val">33</div><div class="stat-label">Landmarks tracked</div></div>
-        <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-val">30+</div><div class="stat-label">FPS live stream</div></div>
-        <div class="stat-card"><div class="stat-icon">📐</div><div class="stat-val">8°</div><div class="stat-label">Smoothing window</div></div>
-        <div class="stat-card"><div class="stat-icon">🤖</div><div class="stat-val">AI</div><div class="stat-label">LLM clinical notes</div></div>
-      </div>
-
-      <!-- Mode cards -->
-      <div class="mode-grid">
-        <div class="mode-card live-card" onclick="showPage('live')">
-          <span class="mode-arrow">→</span>
-          <div class="mode-icon">📷</div>
-          <h3>Live camera mode</h3>
-          <p>Real-time skeletal tracking via webcam. Angles update every frame. Ideal for supervised physiotherapy sessions with instant AI feedback.</p>
-          <span class="mode-tag">WebSocket · 20fps</span>
-        </div>
-        <div class="mode-card upload-card" onclick="showPage('upload')">
-          <span class="mode-arrow">→</span>
-          <div class="mode-icon">📁</div>
-          <h3>Upload &amp; analyse</h3>
-          <p>Upload a photo or video of a patient session. Get an annotated skeleton overlay, joint angles, and a full AI clinical assessment report.</p>
-          <span class="mode-tag">JPG · PNG · MP4 · MOV</span>
-        </div>
-      </div>
-
-      <!-- Tech stack -->
-      <div class="pg-header" style="margin-bottom:14px"><h1 style="font-size:16px">Technology Stack</h1></div>
-      <div class="stack-grid">
-        <div class="stack-card"><div class="stack-name">MediaPipe</div><div class="stack-role">BlazePose<br>33 landmarks<br>Google pre-trained</div></div>
-        <div class="stack-card"><div class="stack-name">FastAPI</div><div class="stack-role">REST + WebSocket<br>Async endpoints<br>Auto Swagger UI</div></div>
-        <div class="stack-card"><div class="stack-name">OpenCV</div><div class="stack-role">Video capture<br>Frame processing<br>Skeleton overlay</div></div>
-        <div class="stack-card"><div class="stack-name">Groq LLM</div><div class="stack-role">Llama 3.3-70b<br>Clinical feedback<br>AI assessment</div></div>
-        <div class="stack-card"><div class="stack-name">SQLite</div><div class="stack-role">Session logging<br>History tracking<br>Persistent data</div></div>
-      </div>
-    </div>
-
-    <!-- ── LIVE PAGE ── -->
-    <div class="page page-section" id="page-live">
-      <div class="pg-header">
-        <h1>Live Camera Mode</h1>
-        <p>Real-time posture monitoring via webcam · WebSocket stream</p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-label">Camera feed</div>
-        <div class="live-feed-wrap" id="live-feed-wrap">
-          <img id="live-feed-img" alt="Live feed"/>
-          <div class="live-badge"><div class="live-badge-dot"></div> LIVE</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="start-btn" onclick="startLive()">▶ Start camera</button>
-          <button class="btn btn-ghost" id="stop-btn" onclick="stopLive()">⏹ Stop</button>
-          <span class="pill pill-idle" id="live-pill">Stopped</span>
-        </div>
-      </div>
-
-      <div class="panel" id="live-metrics-panel" style="display:none">
-        <div class="panel-label">Real-time joint angles</div>
-        <div class="metrics-row">
-          <div class="metric-box"><div class="metric-lbl">Left knee</div><div class="metric-num idle" id="lm-lknee">--<span class="metric-unit">°</span></div></div>
-          <div class="metric-box"><div class="metric-lbl">Right knee</div><div class="metric-num idle" id="lm-rknee">--<span class="metric-unit">°</span></div></div>
-          <div class="metric-box"><div class="metric-lbl">Spine</div><div class="metric-num idle" id="lm-spine">--<span class="metric-unit">°</span></div></div>
-          <div class="metric-box"><div class="metric-lbl">Shoulder</div><div class="metric-num idle" id="lm-shoulder">--<span class="metric-unit">°</span></div></div>
-        </div>
-        <div class="status-pill idle" id="live-status-pill">
-          <span>⏳</span><span id="live-status-txt">Waiting for data...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── UPLOAD PAGE ── -->
-    <div class="page page-section" id="page-upload">
-      <div class="pg-header">
-        <h1>Upload &amp; Analyse</h1>
-        <p>Upload a patient image or video for full AI-powered posture assessment</p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-label">Configuration</div>
-        <label class="field-label">Exercise type</label>
-        <select id="exercise-select" style="margin-bottom:0">
-          <option value="standing">Standing posture — side view</option>
-          <option value="standing_front">Standing posture — front view</option>
-          <option value="squat">Squat</option>
-          <option value="lunge">Lunge</option>
-          <option value="shoulder_raise">Shoulder raise</option>
-          <option value="bridge">Bridge</option>
-          <option value="warrior">Warrior pose</option>
-        </select>
-      </div>
-
-      <div class="panel">
-        <div class="panel-label teal">Upload file</div>
-        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()"
-             ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-          <span class="drop-icon">🩻</span>
-          <h4>Drop patient media here or click to browse</h4>
-          <p>JPG · PNG · MP4 · MOV — ensure full body is visible in frame</p>
-        </div>
-        <input type="file" id="file-in" accept="image/*,video/*" onchange="handleFile(event)"/>
-
-        <div id="file-preview" style="display:none;margin-top:16px">
-          <div id="preview-container" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden"></div>
-          <div class="btn-row" style="margin-top:12px">
-            <button class="btn btn-teal" id="analyse-btn" onclick="analyseFile()">🔬 Analyse posture</button>
-            <button class="btn btn-ghost" onclick="resetFile()">↺ Reset</button>
-            <span class="pill pill-teal" id="upload-pill">File loaded</span>
+        <!-- Generate PDF Report card -->
+        <div class="report-card fade-up fade-up-2">
+          <div class="report-card-text">
+            <h3>📄 Generate Patient Report</h3>
+            <p>Export a full clinical PDF report with session history, posture scores, and AI recommendations.</p>
           </div>
+          <button class="btn btn-primary" onclick="generatePDFReport()">⬇ Download PDF Report</button>
         </div>
-      </div>
 
-      <!-- Results -->
-      <div id="upload-results" style="display:none">
-        <div class="panel">
-          <div class="panel-label">Joint angles</div>
+        <!-- ================= Latest AI Analysis ================= -->
+
+        <div class="panel fade-up fade-up-2">
+
+          <div class="panel-label purple">
+            Latest AI Analysis
+          </div>
+
           <div class="metrics-row">
-            <div class="metric-box"><div class="metric-lbl">Left knee</div><div class="metric-num idle" id="um-lknee">--<span class="metric-unit">°</span></div></div>
-            <div class="metric-box"><div class="metric-lbl">Right knee</div><div class="metric-num idle" id="um-rknee">--<span class="metric-unit">°</span></div></div>
-            <div class="metric-box"><div class="metric-lbl">Spine</div><div class="metric-num idle" id="um-spine">--<span class="metric-unit">°</span></div></div>
-            <div class="metric-box"><div class="metric-lbl">Shoulder</div><div class="metric-num idle" id="um-shoulder">--<span class="metric-unit">°</span></div></div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">
+                Exercise
+              </div>
+
+              <div class="metric-num" id="latestExercise">
+                --
+              </div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">
+                Status
+              </div>
+
+              <div class="metric-num good" id="latestStatus">
+                Waiting
+              </div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">
+                Issues
+              </div>
+
+              <div class="metric-num warn" id="latestIssues">
+                0
+              </div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">
+                Time
+              </div>
+
+              <div class="metric-num idle" id="latestTime">
+                --
+              </div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Posture Score</div>
+              <div class="metric-num" id="score-card">--</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Confidence</div>
+              <div class="metric-num" id="confidence-card">--</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Severity</div>
+              <div class="metric-num" id="severity-card">--</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Status</div>
+              <div class="metric-num" id="status-card">--</div>
+            </div>
+
           </div>
-          <div class="status-pill idle" id="upload-status-pill">
-            <span>⏳</span><span id="upload-status-txt">—</span>
+
+          <div class="divider"></div>
+
+          <div class="panel-label teal">
+            AI Recommendation
           </div>
-          <div id="upload-issues-box" class="alert-clinical" style="display:none">
-            ⚕️ <span id="upload-issues-txt"></span>
+
+          <div id="latestFeedback" style="
+            line-height:1.8;
+            color:#475569;
+            font-size:14px;
+            padding:8px 0;
+         ">
+
+            Waiting for first posture analysis...
+
           </div>
+
         </div>
 
-        <!-- AI Feedback -->
-        <div class="panel">
-          <div class="panel-label purple">AI Clinical Assessment</div>
-          <div class="ai-feedback-box">
-            <div class="ai-feedback-header">
-              <span class="ai-chip">🤖 GROQ · LLAMA 3.3-70B</span>
-              <span class="ai-model">Clinical reasoning model</span>
-            </div>
-            <div class="ai-feedback-text loading" id="ai-feedback-text">
-              AI assessment will appear here after analysis...
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── SESSIONS PAGE ── -->
-    <div class="page page-section" id="page-sessions">
-      <div class="pg-header">
-        <h1>Session History</h1>
-        <p>All saved analysis sessions from the SQLite database</p>
-      </div>
-      <div class="panel">
-        <div class="card-header" style="padding:0 0 14px;border-bottom:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <!-- Mode cards -->
+        <div class="section-heading fade-up fade-up-2">
           <div>
-            <div class="card-title">Recent sessions</div>
-            <div class="card-subtitle">Last 50 records from posturemed.db</div>
-          </div>
-          <button class="btn btn-ghost" onclick="loadSessions()" style="font-size:12px">↺ Refresh</button>
-        </div>
-        <div id="sessions-container">
-          <div class="empty-state">
-            <div class="empty-icon">🗂</div>
-            <p>No sessions yet. Analyse a posture to start logging.</p>
+            <h2>Analysis Modes</h2>
+            <p>Choose your preferred assessment method</p>
           </div>
         </div>
-      </div>
-    </div>
+        <div class="mode-grid fade-up fade-up-2">
+          <div class="mode-card live-card" onclick="showPage('live')" tabindex="0" role="button"
+            aria-label="Start live camera mode">
+            <div class="mode-arrow">→</div>
+            <div class="mode-icon">📷</div>
+            <h3>Live camera mode</h3>
+            <p>Real-time skeletal tracking via webcam. Joint angles update every frame. Ideal for supervised
+              physiotherapy sessions with instant AI feedback.</p>
+            <span class="mode-tag">WebSocket · 30fps · Real-time</span>
+          </div>
+          <div class="mode-card upload-card" onclick="showPage('upload')" tabindex="0" role="button"
+            aria-label="Upload patient file for analysis">
+            <div class="mode-arrow">→</div>
+            <div class="mode-icon">📁</div>
+            <h3>Upload &amp; analyse</h3>
+            <p>Upload a photo or video of a patient session. Get an annotated skeleton overlay, joint angles, and a full
+              AI clinical assessment report.</p>
+            <span class="mode-tag">JPG · PNG · MP4 · MOV</span>
+          </div>
+        </div>
 
-  </div><!-- end content -->
-</div><!-- end app -->
+        <!-- Charts -->
+        <div class="section-heading fade-up fade-up-3">
+          <div>
+            <h2>Analytics Overview</h2>
+            <p>Session trends and posture distribution · Demo data shown</p>
+          </div>
+        </div>
+        <div class="charts-grid fade-up fade-up-3">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Posture Score Trend</div>
+              <div class="chart-subtitle">Last 7 sessions · Good posture %</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-trend"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Exercise Distribution</div>
+              <div class="chart-subtitle">By exercise type · All sessions</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-exercise"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Daily Sessions</div>
+              <div class="chart-subtitle">Sessions per day · This week</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-daily"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Posture Quality Ratio</div>
+              <div class="chart-subtitle">Good vs Needs Correction</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-ratio"></canvas>
+            </div>
+          </div>
+        </div>
 
-<script>
-// ── PAGE NAVIGATION ──────────────────────────────────
-function showPage(name) {
-  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const subtitles = {dashboard:'Dashboard',live:'Live Camera',upload:'Upload Analysis',sessions:'Session History'};
-  document.getElementById('page-subtitle').textContent = subtitles[name] || '';
+        <!-- Tech stack -->
+        <div class="section-heading fade-up fade-up-4">
+          <div>
+            <h2>Technology Stack</h2>
+            <p>Production-ready clinical AI pipeline</p>
+          </div>
+        </div>
+        <div class="stack-grid fade-up fade-up-4">
+          <div class="stack-card">
+            <span class="stack-icon">🦴</span>
+            <div class="stack-name">MediaPipe</div>
+            <div class="stack-role">BlazePose · 33 landmarks · Google pre-trained</div>
+          </div>
+          <div class="stack-card">
+            <span class="stack-icon">⚡</span>
+            <div class="stack-name">FastAPI</div>
+            <div class="stack-role">REST + WebSocket · Async endpoints · Swagger UI</div>
+          </div>
+          <div class="stack-card">
+            <span class="stack-icon">👁</span>
+            <div class="stack-name">OpenCV</div>
+            <div class="stack-role">Video capture · Frame processing · Skeleton overlay</div>
+          </div>
+          <div class="stack-card">
+            <span class="stack-icon">🤖</span>
+            <div class="stack-name">Groq LLM</div>
+            <div class="stack-role">Llama 3.3-70B · Clinical feedback · AI assessment</div>
+          </div>
+          <div class="stack-card">
+            <span class="stack-icon">🗄</span>
+            <div class="stack-name">SQLite</div>
+            <div class="stack-role">Session logging · History tracking · Persistent data</div>
+          </div>
+        </div>
+      </main>
 
-  // highlight sidebar item
-  const items = document.querySelectorAll('.nav-item');
-  const idx = {dashboard:0,live:1,upload:2,sessions:3};
-  if (items[idx[name]]) items[idx[name]].classList.add('active');
+      <!-- ══════════════════════════════════════════════
+         LIVE PAGE
+    ══════════════════════════════════════════════ -->
+      <main class="page page-section" id="page-live" role="main" aria-label="Live Camera">
+        <div class="pg-header fade-up">
+          <div class="pg-header-eyebrow">Real-time monitoring</div>
+          <h1>Live Camera Mode</h1>
+          <p>Real-time posture monitoring via webcam · WebSocket stream from FastAPI</p>
+        </div>
 
-  if (name === 'sessions') loadSessions();
-}
+        <div class="panel fade-up">
+          <div class="panel-label">Camera feed</div>
 
-// ── HERO CANVAS ANIMATION ────────────────────────────
-const canvas = document.getElementById('hero-canvas');
-const ctx = canvas.getContext('2d');
-let t = 0;
-function drawHero() {
-  const w = canvas.width, h = canvas.height;
-  ctx.fillStyle = 'rgba(5,15,35,0.92)';
-  ctx.fillRect(0,0,w,h);
-  for(let y=0;y<h;y+=3){ctx.fillStyle='rgba(0,0,0,0.06)';ctx.fillRect(0,y,w,1.5)}
-  const cx=w/2, cy=h/2+10, s=Math.min(w,h)/310;
-  const sw=Math.sin(t*0.022)*5*s, bob=Math.sin(t*0.038)*2*s;
-  const J={
-    head:[cx+sw,cy-92*s+bob], neck:[cx+sw,cy-68*s+bob],
-    ls:[cx-38*s+sw,cy-50*s+bob], rs:[cx+38*s+sw,cy-50*s+bob],
-    le:[cx-55*s+sw,cy-12*s+bob], re:[cx+55*s+sw,cy-12*s+bob],
-    lw:[cx-60*s+sw,cy+24*s+bob], rw:[cx+60*s+sw,cy+24*s+bob],
-    lh:[cx-18*s+sw,cy+26*s],    rh:[cx+18*s+sw,cy+26*s],
-    lk:[cx-20*s+sw*.4,cy+74*s], rk:[cx+20*s+sw*.4,cy+74*s],
-    la:[cx-20*s+sw*.15,cy+120*s],ra:[cx+20*s+sw*.15,cy+120*s]
-  };
-  ctx.shadowBlur=7; ctx.shadowColor='rgba(56,189,248,.5)';
-  ctx.strokeStyle='rgba(56,189,248,.75)'; ctx.lineWidth=1.8*s; ctx.lineCap='round';
-  [['head','neck'],['neck','ls'],['neck','rs'],['ls','le'],['le','lw'],
-   ['rs','re'],['re','rw'],['ls','lh'],['rs','rh'],['lh','rh'],
-   ['lh','lk'],['lk','la'],['rh','rk'],['rk','ra']].forEach(([a,b])=>{
-    ctx.beginPath();ctx.moveTo(...J[a]);ctx.lineTo(...J[b]);ctx.stroke();
-  });
-  ctx.shadowBlur=10; ctx.shadowColor='rgba(52,211,153,.8)'; ctx.fillStyle='#34d399';
-  Object.values(J).forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3.5*s,0,Math.PI*2);ctx.fill();});
-  ctx.shadowBlur=0;
-  const knee=(172+Math.sin(t*0.055)*10).toFixed(1);
-  const spine=(163+Math.sin(t*0.038)*14).toFixed(1);
-  const ok=parseFloat(knee)>160&&parseFloat(spine)>150;
-  document.getElementById('h-knee').textContent=knee+'°';
-  document.getElementById('h-spine').textContent=spine+'°';
-  const hs=document.getElementById('h-status');
-  hs.textContent=ok?'Good':'Adjust'; hs.style.color=ok?'#4ade80':'#fca5a5';
-  t++;
-  requestAnimationFrame(drawHero);
-}
-drawHero();
+          <!-- Camera placeholder (before stream) -->
+          <div class="camera-placeholder" id="camera-placeholder">
+            <div class="camera-placeholder-icon">📷</div>
+            <p class="camera-placeholder-text">Camera feed will appear here after connecting</p>
+            <p class="camera-placeholder-sub">Click "Start camera" to begin · WebSocket ws://localhost:8000/ws/live</p>
+          </div>
 
-// ── LIVE WEBSOCKET ───────────────────────────────────
-let ws = null;
-function startLive() {
-  const pill = document.getElementById('live-pill');
-  pill.textContent='Connecting…'; pill.className='pill pill-blue';
-  ws = new WebSocket('ws://localhost:8000/ws/live');
-  ws.onopen = () => {
-    pill.innerHTML='<span style="color:#4ade80">●</span> Live';
-    pill.className='pill pill-teal';
-    document.getElementById('live-feed-wrap').style.display='block';
-    document.getElementById('live-metrics-panel').style.display='block';
-    document.getElementById('live-nav-badge').textContent='live';
-  };
-  ws.onmessage = (e) => {
-    const data = JSON.parse(e.data);
-    if (data.error) { pill.textContent='✗ '+data.error; pill.className='pill pill-red'; return; }
-    if (data.image) document.getElementById('live-feed-img').src=data.image;
-    if (data.angles && Object.keys(data.angles).length) {
-      const a=data.angles;
-      setMetric('lm-lknee', a.left_knee,  a.left_knee  > 160?'good':'bad');
-      setMetric('lm-rknee', a.right_knee, a.right_knee > 160?'good':'bad');
-      setMetric('lm-spine', a.spine,      a.spine      > 150?'good':'warn');
-      setMetric('lm-shoulder', a.left_shoulder||a.shoulder, (a.left_shoulder||a.shoulder) > 20?'good':'warn');
-    }
-    if (data.analysis) {
-      const ok=data.analysis.status==='Good';
-      const pill2=document.getElementById('live-status-pill');
-      const txt=document.getElementById('live-status-txt');
-      pill2.className='status-pill '+(ok?'good':'bad');
-      pill2.querySelector('span').textContent=ok?'✅':'⚠️';
-      txt.textContent=ok?'Good posture — all angles within safe range':'Needs correction — '+(data.analysis.issues?.join(', ')||'');
-    }
-  };
-  ws.onerror = () => { pill.textContent='✗ Connection failed'; pill.className='pill pill-red'; };
-  ws.onclose = () => {
-    pill.textContent='Stopped'; pill.className='pill pill-idle';
-    document.getElementById('live-feed-wrap').style.display='none';
-    document.getElementById('live-nav-badge').textContent='off';
-  };
-}
-function stopLive() {
-  if(ws){ws.close();ws=null;}
-  ['lm-lknee','lm-rknee','lm-spine','lm-shoulder'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el){el.innerHTML='--<span class="metric-unit">°</span>';el.className='metric-num idle';}
-  });
-}
+          <!-- Live feed (hidden until streaming) -->
+          <div class="live-feed-wrap" id="live-feed-wrap">
+            <img id="live-feed-img" alt="Live physiotherapy camera feed" />
+            <div class="live-badge">
+              <div class="live-badge-dot"></div> LIVE
+            </div>
+          </div>
 
-function setMetric(id, val, cls) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  if (val == null || isNaN(val)) {
-    el.innerHTML = '<span style="font-size:11px;color:var(--muted)">Occluded</span>';
-    el.className = 'metric-num idle';
-    return;
-  }
-  el.innerHTML = parseFloat(val).toFixed(1) + '<span class="metric-unit">°</span>';
-  el.className = 'metric-num ' + cls;
-}
+          <!-- Camera status bar -->
+          <div class="camera-status-bar" id="cam-status-bar">
+            <div class="cam-stat">📡 Status <span class="cam-stat-val" id="cam-status-val">Disconnected</span></div>
+            <div class="cam-stat">🎞 FPS <span class="cam-stat-val" id="cam-fps-val">—</span></div>
+            <div class="cam-stat">🦴 Tracking <span class="cam-stat-val" id="cam-track-val">—</span></div>
+            <div class="cam-stat">📶 Confidence <span class="cam-stat-val" id="cam-conf-val">—</span></div>
+          </div>
 
-// ── DRAG & DROP ──────────────────────────────────────
-function handleDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('dragover')}
-function handleDragLeave(){document.getElementById('drop-zone').classList.remove('dragover')}
-function handleDrop(e){
-  e.preventDefault();document.getElementById('drop-zone').classList.remove('dragover');
-  const f=e.dataTransfer.files[0];
-  if(f) processFile(f);
-}
-function handleFile(e){const f=e.target.files[0];if(f)processFile(f);}
-function processFile(file){
-  const cont=document.getElementById('preview-container');
-  cont.innerHTML='';
-  if(file.type.startsWith('image')){
-    const img=document.createElement('img');
-    img.src=URL.createObjectURL(file);
-    img.style.cssText='width:100%;height:auto;display:block';
-    cont.appendChild(img);
-  } else {
-    const vid=document.createElement('video');
-    vid.src=URL.createObjectURL(file);
-    vid.controls=true;
-    vid.style.cssText='width:100%;max-height:360px;display:block';
-    cont.appendChild(vid);
-  }
-  document.getElementById('file-preview').style.display='block';
-  document.getElementById('upload-results').style.display='none';
-  // store file for analyseFile
-  window._currentFile = file;
-}
+          <div class="btn-row">
+            <button class="btn btn-primary" id="start-btn" onclick="startLive()" aria-label="Start camera stream">▶
+              Start camera</button>
+            <button class="btn btn-ghost" id="stop-btn" onclick="stopLive()" aria-label="Stop camera stream">⏹
+              Stop</button>
+            <span class="pill pill-idle" id="live-pill" role="status">Stopped</span>
+          </div>
+        </div>
 
-// ── ANALYSE FILE ─────────────────────────────────────
-async function analyseFile() {
-  const file = window._currentFile || document.getElementById('file-in').files[0];
-  if(!file) return;
+        <div class="panel" id="live-metrics-panel" style="display:none">
+          <div class="panel-label">Real-time joint angles</div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-lbl">Left knee</div>
+              <div class="metric-num idle" id="lm-lknee">--<span class="metric-unit">°</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">Right knee</div>
+              <div class="metric-num idle" id="lm-rknee">--<span class="metric-unit">°</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">Spine</div>
+              <div class="metric-num idle" id="lm-spine">--<span class="metric-unit">°</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">Shoulder</div>
+              <div class="metric-num idle" id="lm-shoulder">--<span class="metric-unit">°</span></div>
+            </div>
+          </div>
+          <div class="status-pill idle" id="live-status-pill" role="status">
+            <span>⏳</span><span id="live-status-txt">Waiting for pose data...</span>
+          </div>
+        </div>
+      </main>
 
-  const pill=document.getElementById('upload-pill');
-  const btn=document.getElementById('analyse-btn');
-  pill.innerHTML='<span class="spinner"></span>Analysing…';
-  pill.className='pill pill-blue';
-  btn.disabled=true;
+      <!-- ══════════════════════════════════════════════
+         UPLOAD PAGE
+    ══════════════════════════════════════════════ -->
+      <main class="page page-section" id="page-upload" role="main" aria-label="Upload Analysis">
+        <div class="pg-header fade-up">
+          <div class="pg-header-eyebrow">Patient assessment</div>
+          <h1>Upload &amp; Analyse</h1>
+          <p>Upload a patient image or video for full AI-powered posture assessment with clinical notes</p>
+        </div>
 
-  // Show AI box in loading state
-  document.getElementById('upload-results').style.display='block';
-  const aiTxt=document.getElementById('ai-feedback-text');
-  aiTxt.className='ai-feedback-text loading';
-  aiTxt.innerHTML='Running AI clinical assessment<span class="ai-typing"></span>';
+        <div class="panel fade-up">
+          <div class="panel-label">Configuration</div>
+          <!-- ================= Patient Information ================= -->
 
-  const formData=new FormData();
-  formData.append('file',file);
-  const exercise=document.getElementById('exercise-select').value;
-  const endpoint=`${file.type.startsWith('video')?'/analyse/video':'/analyse/image'}?exercise=${exercise}`;
+          <div class="divider"></div>
 
-  try {
-    const res=await fetch(endpoint,{method:'POST',body:formData});
-    if(!res.ok){const e=await res.json();throw new Error(e.error||'Server error');}
-    const data=await res.json();
+          <div class="panel-label">
+            Patient Information
+          </div>
 
-    // Angles
-    if(data.angles){
-      const a=data.angles;
-      setMetric('um-lknee', a.left_knee,  a.left_knee  > 160?'good':'bad');
-      setMetric('um-rknee', a.right_knee, a.right_knee > 160?'good':'bad');
-      setMetric('um-spine', a.spine,      a.spine      > 150?'good':'warn');
-      setMetric('um-shoulder', a.left_shoulder||a.shoulder, (a.left_shoulder||a.shoulder) > 20?'good':'warn');
-    }
+          <div class="grid-2">
 
-    // Annotated image/video
-    if(data.image){
-      const cont=document.getElementById('preview-container');
-      cont.innerHTML='';
-      const img=document.createElement('img');
-      img.src=data.image; img.className='result-image';
-      cont.appendChild(img);
-    }
-    if(data.video_url){
-      const cont=document.getElementById('preview-container');
-      cont.innerHTML='';
-      const vid=document.createElement('video');
-      vid.src=data.video_url+'?t='+Date.now();
-      vid.controls=true;
-      vid.style.cssText='width:100%;height:auto;border-radius:8px;display:block';
-      cont.appendChild(vid);
-    }
+            <div>
+              <label class="field-label">Patient Name</label>
+              <input type="text" id="patient-name" class="text-input" placeholder="Enter patient name">
+            </div>
 
-    // Status
-    const ok=data.analysis?.status==='Good';
-    const sp=document.getElementById('upload-status-pill');
-    sp.className='status-pill '+(ok?'good':'bad');
-    sp.querySelector('span').textContent=ok?'✅':'⚠️';
-    document.getElementById('upload-status-txt').textContent=ok
-      ?'Good posture — all angles within safe range'
-      :'Needs correction';
+            <div>
+              <label class="field-label">Patient ID</label>
+              <input type="text" id="patient-id" class="text-input" placeholder="PT-001">
+            </div>
 
-    // Issues
-    const issues=data.analysis?.issues||[];
-    const issBox=document.getElementById('upload-issues-box');
-    if(!ok && issues.length){
-      issBox.style.display='flex';
-      document.getElementById('upload-issues-txt').innerHTML='<strong>Clinical note:</strong> '+issues.join(' · ')+'. Advise patient to correct before continuing.';
-    } else {
-      issBox.style.display='none';
-    }
+            <div>
+              <label class="field-label">Age</label>
+              <input type="number" id="patient-age" class="text-input" placeholder="Age">
+            </div>
 
-    // ── AI FEEDBACK ──────────────────────────────────
-    if(data.ai_feedback){
-      aiTxt.className='ai-feedback-text';
-      aiTxt.textContent=data.ai_feedback;
-    } else {
-      aiTxt.className='ai-feedback-text loading';
-      aiTxt.textContent='AI feedback not available — check GROQ_API_KEY is set.';
-    }
+            <div>
+              <label class="field-label">Gender</label>
 
-    document.getElementById('upload-results').scrollIntoView({behavior:'smooth',block:'nearest'});
-    pill.textContent='✓ Complete'; pill.className='pill pill-teal';
+              <select id="patient-gender">
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
 
-  } catch(err) {
-    pill.textContent='✗ Failed'; pill.className='pill pill-red';
-    aiTxt.className='ai-feedback-text loading';
-    aiTxt.textContent='Error: '+err.message+' — make sure uvicorn api:app --reload is running.';
-  } finally {
-    btn.disabled=false;
-  }
-}
+            <div>
+              <label class="field-label">Physiotherapist</label>
+              <input type="text" id="therapistName" class="text-input" placeholder="Dr. Smith">
+            </div>
 
-function resetFile(){
-  document.getElementById('file-in').value='';
-  document.getElementById('file-preview').style.display='none';
-  document.getElementById('upload-results').style.display='none';
-  document.getElementById('preview-container').innerHTML='';
-  document.getElementById('upload-pill').textContent='File loaded';
-  document.getElementById('upload-pill').className='pill pill-teal';
-  window._currentFile=null;
-}
+            <div>
+              <label class="field-label">Session Number</label>
+              <input type="text" id="session-number" class="text-input" value="S-001">
+            </div>
 
-// ── SESSION HISTORY ──────────────────────────────────
-async function loadSessions(){
-  const cont=document.getElementById('sessions-container');
-  cont.innerHTML='<div class="empty-state"><div class="empty-icon" style="animation:spin 1s linear infinite;display:inline-block">⏳</div><p>Loading sessions…</p></div>';
-  try {
-    const res=await fetch('/sessions');
-    if(!res.ok) throw new Error('Could not fetch sessions');
-    const rows=await res.json();
-    if(!rows.length){
-      cont.innerHTML='<div class="empty-state"><div class="empty-icon">🗂</div><p>No sessions yet. Analyse a posture to start logging.</p></div>';
-      return;
-    }
-    cont.innerHTML=`<div style="overflow-x:auto">
-      <table class="sessions-table">
-        <thead><tr>
-          <th>ID</th><th>Timestamp</th><th>Exercise</th>
-          <th>Status</th><th>Issues</th>
-          <th>Knee L/R</th><th>Spine</th>
-        </tr></thead>
-        <tbody>
-          ${rows.map(r=>{
-            const a=r.angles||{};
-            const ok=r.status==='Good';
-            const ts=new Date(r.timestamp).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-            return `<tr>
-              <td style="font-family:var(--mono);color:var(--muted)">#${r.id}</td>
-              <td style="font-family:var(--mono);font-size:11px">${ts}</td>
-              <td><span class="pill pill-blue">${r.exercise||'—'}</span></td>
-              <td><span class="session-status ${ok?'good':'bad'}">${ok?'✅ Good':'⚠️ Needs fix'}</span></td>
-              <td><div class="session-issues">${(r.issues||[]).join('<br>')||'—'}</div></td>
-              <td style="font-family:var(--mono);font-size:11px">
-                ${a.left_knee!=null?parseFloat(a.left_knee).toFixed(1)+'°':'—'} /
-                ${a.right_knee!=null?parseFloat(a.right_knee).toFixed(1)+'°':'—'}
-              </td>
-              <td style="font-family:var(--mono);font-size:11px">
-                ${a.spine!=null?parseFloat(a.spine).toFixed(1)+'°':'—'}
-              </td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table></div>`;
-  } catch(e){
-    cont.innerHTML=`<div class="empty-state"><div class="empty-icon">⚠️</div><p>${e.message} — make sure the server is running.</p></div>`;
-  }
-}
-</script>
+          </div>
+
+          <div class="divider"></div>
+          <label class="field-label" for="exercise-select">Exercise type</label>
+          <select id="exercise-select">
+            <option value="standing">Standing posture — side view</option>
+            <option value="standing_front">Standing posture — front view</option>
+            <option value="squat">Squat</option>
+            <option value="lunge">Lunge</option>
+            <option value="shoulder_raise">Shoulder raise</option>
+            <option value="bridge">Bridge</option>
+            <option value="warrior">Warrior pose</option>
+          </select>
+        </div>
+
+        <div class="panel fade-up fade-up-1">
+          <div class="panel-label teal">Patient media upload</div>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()"
+            ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"
+            role="button" tabindex="0" aria-label="Upload patient image or video"
+            onkeypress="if(event.key==='Enter')document.getElementById('file-in').click()">
+            <span class="drop-icon">🩻</span>
+            <h4>Drop patient media here or click to browse</h4>
+            <p>Ensure full body is visible in frame for accurate landmark detection</p>
+            <div class="drop-zone-formats">
+              <span class="fmt-pill">JPG</span>
+              <span class="fmt-pill">PNG</span>
+              <span class="fmt-pill">MP4</span>
+              <span class="fmt-pill">MOV</span>
+              <span class="fmt-pill">WEBM</span>
+            </div>
+          </div>
+
+          <input type="file" id="file-in" accept="image/*,video/*" onchange="handleFile(event)"
+            aria-label="Choose patient file" />
+
+          <!-- Upload progress bar -->
+          <div class="upload-progress-bar" id="upload-progress-bar" role="progressbar" aria-label="Upload progress">
+            <div class="upload-progress-fill" id="upload-progress-fill"></div>
+          </div>
+
+          <div id="file-preview" style="display:none;margin-top:16px">
+            <div id="preview-container"
+              style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            </div>
+            <div class="btn-row" style="margin-top:12px">
+              <button class="btn btn-teal" id="analyse-btn" onclick="analyseFile()">🔬 Analyse posture</button>
+              <button class="btn btn-ghost" onclick="resetFile()">↺ Reset</button>
+              <span class="pill pill-teal" id="upload-pill">File loaded</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="upload-results" style="display:none">
+          <div class="panel fade-up">
+            <div class="panel-label">Joint angle measurements</div>
+            <div class="metrics-row">
+              <div class="metric-box">
+                <div class="metric-lbl">Left knee</div>
+                <div class="metric-num idle" id="um-lknee">--<span class="metric-unit">°</span></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-lbl">Right knee</div>
+                <div class="metric-num idle" id="um-rknee">--<span class="metric-unit">°</span></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-lbl">Spine</div>
+                <div class="metric-num idle" id="um-spine">--<span class="metric-unit">°</span></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-lbl">Shoulder</div>
+                <div class="metric-num idle" id="um-shoulder">--<span class="metric-unit">°</span></div>
+              </div>
+            </div>
+            <div class="status-pill idle" id="upload-status-pill" role="status">
+              <span>⏳</span><span id="upload-status-txt">—</span>
+            </div>
+            <div id="upload-issues-box" class="alert-clinical" style="display:none">
+              <span class="alert-icon">⚕️</span>
+              <span id="upload-issues-txt"></span>
+            </div>
+          </div>
+
+          <!-- AI Feedback Panel -->
+          <div class="panel fade-up">
+            <div class="panel-label purple">AI Clinical Assessment</div>
+            <div class="ai-feedback-box">
+              <div class="ai-feedback-header">
+                <div class="ai-header-left">
+                  <span class="ai-chip">🤖 GROQ · LLAMA 3.3-70B</span>
+                  <span class="ai-model-badge">Clinical reasoning model</span>
+                </div>
+                <div class="ai-confidence">
+                  <span>Confidence</span>
+                  <div class="ai-confidence-bar">
+                    <div class="ai-confidence-fill"></div>
+                  </div>
+                  <span>88%</span>
+                </div>
+              </div>
+              <div class="ai-feedback-text loading" id="ai-feedback-text">
+                AI clinical assessment will appear here after analysis...
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ══════════════════════════════════════════════
+         SESSIONS PAGE
+    ══════════════════════════════════════════════ -->
+      <main class="page page-section" id="page-sessions" role="main" aria-label="Session History">
+        <div class="pg-header fade-up">
+          <div class="pg-header-eyebrow">Clinical records</div>
+          <h1>Session History</h1>
+          <p>All saved analysis sessions from the SQLite database · posturemed.db</p>
+        </div>
+
+        <div class="panel fade-up">
+          <!-- Toolbar -->
+          <div class="sessions-toolbar">
+            <input type="search" class="search-input" placeholder="Search sessions..." id="session-search"
+              oninput="filterSessions()" aria-label="Search sessions" />
+            <button class="btn btn-ghost" onclick="loadSessions()" aria-label="Refresh sessions"
+              style="font-size:12px">↺ Refresh</button>
+            <button class="btn btn-ghost" onclick="sortSessions()" aria-label="Sort sessions" style="font-size:12px">⇅
+              Sort</button>
+          </div>
+
+          <!-- Table info header -->
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text)">Recent sessions</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--muted)">Last 50 records · posturemed.db
+              </div>
+            </div>
+            <span class="pill pill-blue" id="session-count">0 sessions</span>
+          </div>
+
+          <div id="sessions-container">
+            <div class="empty-state">
+              <span class="empty-icon">🗂</span>
+              <p>No sessions yet</p>
+              <p class="empty-state-sub">Analyse a posture to start logging sessions</p>
+            </div>
+          </div>
+
+          <!-- Pagination UI (frontend only) -->
+          <div class="pagination" id="pagination-bar" style="display:none">
+            <button class="pg-btn" onclick="changePage(-1)">←</button>
+            <button class="pg-btn active" id="pg-1">1</button>
+            <button class="pg-btn" id="pg-2">2</button>
+            <button class="pg-btn" id="pg-3">3</button>
+            <button class="pg-btn" onclick="changePage(1)">→</button>
+            <span class="pg-info" id="pg-info">Showing 1–10</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= PATIENT MANAGEMENT PAGE ================= -->
+      <main class="page page-section" id="page-patients">
+
+        <!-- Page Header -->
+        <div class="pg-header">
+          <div class="pg-header-eyebrow">
+            PATIENT MANAGEMENT
+          </div>
+
+          <h1>Patients</h1>
+
+          <p>
+            Manage registered patients, monitor recovery progress, and review physiotherapy sessions.
+          </p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="panel">
+
+          <div class="panel-label">
+            Patient Statistics
+          </div>
+
+          <div class="metrics-row">
+
+            <div class="metric-box">
+              <div class="metric-lbl">Total Patients</div>
+              <div class="metric-num">12</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Active Cases</div>
+              <div class="metric-num good">8</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Recovered</div>
+              <div class="metric-num">4</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-lbl">Average Recovery</div>
+              <div class="metric-num">82%</div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Patient Registry -->
+        <div class="panel">
+
+          <div class="panel-label">
+            Patient Registry
+          </div>
+
+          <table class="sessions-table">
+
+            <thead>
+
+              <tr>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>Exercise</th>
+                <th>Recovery</th>
+                <th>Status</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              <tr>
+                <td>Rahul Sharma</td>
+                <td>28</td>
+                <td>Squat</td>
+                <td>91%</td>
+                <td>
+                  <span class="session-status good">
+                    Improving
+                  </span>
+                </td>
+              </tr>
+
+              <tr>
+                <td>Ananya Singh</td>
+                <td>34</td>
+                <td>Lunge</td>
+                <td>76%</td>
+                <td>
+                  <span class="session-status warning">
+                    Under Observation
+                  </span>
+                </td>
+              </tr>
+
+              <tr>
+                <td>Amit Patel</td>
+                <td>42</td>
+                <td>Standing Posture</td>
+                <td>95%</td>
+                <td>
+                  <span class="session-status good">
+                    Stable
+                  </span>
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </main>
+
+    </div><!-- end content -->
+  </div><!-- end app -->
+  <script src="/static/posmedscript.js"></script>
 </body>
+
 </html>

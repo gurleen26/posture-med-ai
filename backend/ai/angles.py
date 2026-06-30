@@ -109,9 +109,10 @@ def get_all_angles(landmarks):
     angles = {}
 
     # ==================================================
-    # LEFT SIDE
+    # GET ALL LANDMARKS
     # ==================================================
 
+    # Left side
     lh = get_coord(landmarks, "left_hip")
     lk = get_coord(landmarks, "left_knee")
     la = get_coord(landmarks, "left_ankle")
@@ -119,25 +120,7 @@ def get_all_angles(landmarks):
     ls = get_coord(landmarks, "left_shoulder")
     le = get_coord(landmarks, "left_elbow")
 
-    # Left knee
-    if all(v is not None for v in [lh, lk, la]):
-        angles["left_knee"] = calculate_angle(lh, lk, la)
-
-    # Spine
-    if all(v is not None for v in [ls, lh]):
-        angles["spine"] = calculate_spine_angle(ls, lh)
-
-    # Shoulder
-    lw = get_coord(landmarks, "left_wrist")
-    rs = get_coord(landmarks, "right_shoulder")
-
-    if all(v is not None for v in [lw, ls, rs]):
-        angles["shoulder"] = calculate_angle(lw, ls, rs)
-
-    # ==================================================
-    # RIGHT SIDE
-    # ==================================================
-
+    # Right side
     rh = get_coord(landmarks, "right_hip")
     rk = get_coord(landmarks, "right_knee")
     ra = get_coord(landmarks, "right_ankle")
@@ -145,34 +128,84 @@ def get_all_angles(landmarks):
     rs = get_coord(landmarks, "right_shoulder")
     re = get_coord(landmarks, "right_elbow")
 
-    # Right knee
+    # ==================================================
+    # KNEES
+    # ==================================================
+
+    if all(v is not None for v in [lh, lk, la]):
+        angles["left_knee"] = calculate_angle(lh, lk, la)
+    else:
+        angles["left_knee"] = None
+
     if all(v is not None for v in [rh, rk, ra]):
         angles["right_knee"] = calculate_angle(rh, rk, ra)
+    else:
+        angles["right_knee"] = None
 
-    # Right spine
+    # ==================================================
+    # SPINE (Average of both sides)
+    # ==================================================
+
+    left_spine = None
+    right_spine = None
+
+    if all(v is not None for v in [ls, lh]):
+        left_spine = calculate_spine_angle(ls, lh)
+
     if all(v is not None for v in [rs, rh]):
-        angles["right_spine"] = calculate_spine_angle(rs, rh)
+        right_spine = calculate_spine_angle(rs, rh)
 
-    # Right shoulder
-    rw = get_coord(landmarks, "right_wrist")
-    ls = get_coord(landmarks, "left_shoulder")
+    if left_spine is not None and right_spine is not None:
+        angles["spine"] = round((left_spine + right_spine) / 2, 1)
 
-    if all(v is not None for v in [rw, rs, ls]):
-        angles["right_shoulder"] = calculate_angle(rw, rs, ls)
+    elif left_spine is not None:
+        angles["spine"] = left_spine
+
+    elif right_spine is not None:
+        angles["spine"] = right_spine
+
+    else:
+        angles["spine"] = None
+
+    # ==================================================
+    # SHOULDERS (Hip -> Shoulder -> Elbow)
+    # ==================================================
+
+    if all(v is not None for v in [lh, ls, le]):
+        angles["shoulder"] = calculate_angle(lh, ls, le)
+    else:
+        angles["shoulder"] = None
+
+    if all(v is not None for v in [rh, rs, re]):
+        angles["right_shoulder"] = calculate_angle(rh, rs, re)
+    else:
+        angles["right_shoulder"] = None
 
     # ==================================================
     # ASYMMETRY
     # ==================================================
 
-    if "left_knee" in angles and "right_knee" in angles:
+    if (
+        angles["left_knee"] is not None and
+        angles["right_knee"] is not None
+    ):
         angles["knee_asymmetry"] = round(
-            abs(angles["left_knee"] - angles["right_knee"]),
+            abs(
+                angles["left_knee"] -
+                angles["right_knee"]
+            ),
             1
         )
 
-    if "shoulder" in angles and "right_shoulder" in angles:
+    if (
+        angles["shoulder"] is not None and
+        angles["right_shoulder"] is not None
+    ):
         angles["shoulder_asymmetry"] = round(
-            abs(angles["shoulder"] - angles["right_shoulder"]),
+            abs(
+                angles["shoulder"] -
+                angles["right_shoulder"]
+            ),
             1
         )
 
@@ -181,7 +214,6 @@ def get_all_angles(landmarks):
     # ==================================================
 
     angles = smooth_angles(angles)
-
     return angles
 
 

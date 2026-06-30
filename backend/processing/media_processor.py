@@ -6,7 +6,7 @@ from src.angles import get_all_angles
 from src.analyzer import analyze_posture
 from src.feedback import draw_angles, draw_status
 from src.capture import read_image, open_file, release
-from config import OUTPUT_IMAGES, OUTPUT_VIDEOS
+from backend.core.config import OUTPUT_IMAGES, OUTPUT_VIDEOS
 
 def resize_to_fit(frame, max_width=900, max_height=700):
     h, w = frame.shape[:2]

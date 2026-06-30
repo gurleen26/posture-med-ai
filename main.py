@@ -1,8 +1,9 @@
-from modes.live_mode import run_live
-from modes.upload_mode import run_upload
+from backend.processing.camera_processor import run_live
+from backend.processing.media_processor import run_upload
 
 def main():
-    print("Patient Posture Monitoring System")
+    print("PostureMed AI")
+    print("AI-powered Physiotherapy & Rehabilitation Platform")
     print("1 - Live Camera Mode")
     print("2 - Upload Image/Video Mode")
     

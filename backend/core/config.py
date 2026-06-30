@@ -1,6 +1,7 @@
 # =============================================================
 # PostureMed — Configuration File
 # =============================================================
+from pathlib import Path
 
 # ── Camera settings ───────────────────────────────────────────
 CAMERA_INDEX  = 0
@@ -21,10 +22,10 @@ SMOOTHING_BUFFER_SIZE = 8   # number of frames to average angles over
 ASYMMETRY_THRESHOLD = 15    # degrees difference between left and right side
 
 # ── Default standing posture thresholds ───────────────────────
-KNEE_ANGLE_MIN     = 160
+KNEE_ANGLE_MIN     = 165
 KNEE_ANGLE_MAX     = 180
-SPINE_ANGLE_MIN    = 150
-SHOULDER_ANGLE_MIN = 20
+SPINE_ANGLE_MIN    = 160
+SHOULDER_ANGLE_MIN = 15
 
 # ── Exercise specific thresholds ──────────────────────────────
 # Each exercise defines safe angle ranges for knee, spine, shoulder
@@ -33,53 +34,63 @@ SHOULDER_ANGLE_MIN = 20
 EXERCISES = {
 
     "standing": {
-        "description":    "Normal standing posture",
-        "knee_min":       100,
+        "description":    "Normal standing posture — near-full knee extension, upright spine",
+        "knee_min":       165,
         "knee_max":       180,
-        "spine_min":      155,
+        "spine_min":      160,
         "shoulder_min":   15,
-        "asymmetry_threshold": 15,
+        "shoulder_max":   45,
+        "asymmetry_threshold": ASYMMETRY_THRESHOLD,
     },
 
     "squat": {
-        "description":    "Basic squat — knees should be at 80–100 degrees",
-        "knee_min":       70,
+        "description":    "Basic squat — knees at 80–100 degrees at bottom position",
+        "knee_min":       80,
         "knee_max":       110,
-        "spine_min":      140,
+        "spine_min":      140,   # trunk should stay fairly upright, not collapse forward
         "shoulder_min":   15,
+        "shoulder_max":   60,
         "asymmetry_threshold": 15,
     },
 
     "lunge": {
-        "description":    "Forward lunge — front knee at 80–100 degrees",
-        "knee_min":       75,
+        "description":    "Forward lunge — front knee at 80–100 degrees, torso upright",
+        "knee_min":       80,
         "knee_max":       105,
-        "spine_min":      150,
+        "spine_min":      155,   # torso should stay upright, not lean forward like squat
         "shoulder_min":   15,
+        "shoulder_max":   45,
+        "asymmetry_threshold": ASYMMETRY_THRESHOLD,
     },
 
     "shoulder_raise": {
-        "description":    "Lateral shoulder raise — arm to shoulder height",
-        "knee_min":       155,
+        "description":    "Lateral shoulder raise — arm raised to ~90 degrees (shoulder height)",
+        "knee_min":       165,
         "knee_max":       180,
-        "spine_min":      160,
-        "shoulder_min":   75,
+        "spine_min":      165,   # torso should stay upright/stable, no swinging
+        "shoulder_min":   80,
+        "shoulder_max":   100,   # cap prevents flagging hyperextension/overshoot past shoulder height
+        "asymmetry_threshold": ASYMMETRY_THRESHOLD,
     },
 
     "bridge": {
-        "description":    "Glute bridge — hips raised off floor",
+        "description":    "Glute bridge — hips raised so shoulder-hip-knee forms a near-straight line",
         "knee_min":       80,
-        "knee_max":       110,
-        "spine_min":      120,
+        "knee_max":       100,   # hips/knees ~90° at top is standard cueing
+        "spine_min":      160,   # hip extension should approach full at the top
         "shoulder_min":   15,
+        "shoulder_max":   45,
+        "asymmetry_threshold": ASYMMETRY_THRESHOLD,
     },
 
     "warrior": {
-        "description":    "Warrior balance pose — forward lean expected",
-        "knee_min":       155,
-        "knee_max":       180,
-        "spine_min":      100,
+        "description":    "Warrior balance pose — front knee bent ~90°, deliberate forward torso lean, arms extended",
+        "knee_min":       85,
+        "knee_max":       110,   # warrior poses involve a bent front knee, not a straight one
+        "spine_min":      100,   # intentional forward lean is correct here, kept low on purpose
         "shoulder_min":   60,
+        "shoulder_max":   100,
+        "asymmetry_threshold": ASYMMETRY_THRESHOLD,
     },
 }
 
@@ -88,6 +99,10 @@ EXERCISES = {
 DEFAULT_EXERCISE = "standing"
 
 # ── Output paths ──────────────────────────────────────────────
-OUTPUT_IMAGES = "output/annotated_images"
-OUTPUT_VIDEOS = "output/annotated_videos"
-OUTPUT_TEMP   = "output/temp"
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+OUTPUT_DIR = BASE_DIR / "output"
+
+OUTPUT_IMAGES = OUTPUT_DIR / "annotated_images"
+OUTPUT_VIDEOS = OUTPUT_DIR / "annotated_videos"
+OUTPUT_TEMP = OUTPUT_DIR / "temp"
