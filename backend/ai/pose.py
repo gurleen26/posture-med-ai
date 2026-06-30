@@ -1,11 +1,27 @@
 import mediapipe as mp
 import cv2
+import os
 
 def get_pose_model(static_image_mode=False):
-    base_options = mp.tasks.BaseOptions(
-        model_asset_path='models/pose_landmarker.task'
+
+    model_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)),
+        "ml_models",
+        "pose_landmarker.task"
     )
-    running_mode = mp.tasks.vision.RunningMode.IMAGE if static_image_mode else mp.tasks.vision.RunningMode.VIDEO
+
+    print("Loading model from:", model_path)
+
+    base_options = mp.tasks.BaseOptions(
+        model_asset_path=model_path
+    )
+
+    running_mode = (
+        mp.tasks.vision.RunningMode.IMAGE
+        if static_image_mode
+        else mp.tasks.vision.RunningMode.VIDEO
+    )
+
     options = mp.tasks.vision.PoseLandmarkerOptions(
         base_options=base_options,
         running_mode=running_mode,
@@ -14,6 +30,7 @@ def get_pose_model(static_image_mode=False):
         min_pose_presence_confidence=0.5,
         min_tracking_confidence=0.5
     )
+
     return mp.tasks.vision.PoseLandmarker.create_from_options(options)
 
 def get_landmarks(results):
@@ -38,9 +55,9 @@ def draw_landmarks(frame, results):
             if s.visibility > 0.5 and e.visibility > 0.5:
                 sx, sy = int(s.x * w), int(s.y * h)
                 ex, ey = int(e.x * w), int(e.y * h)
-                cv2.line(frame, (sx, sy), (ex, ey), (0, 210, 160), 2)
+                cv2.line(frame, (sx, sy), (ex, ey), (0, 210, 160), 1)
     for lm in landmarks:
         if lm.visibility > 0.5:
             cx, cy = int(lm.x * w), int(lm.y * h)
-            cv2.circle(frame, (cx, cy), 4, (0, 255, 170), -1)
+            cv2.circle(frame, (cx, cy), 3, (0, 255, 170), -1)
     return frame

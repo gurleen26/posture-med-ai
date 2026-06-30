@@ -1,5 +1,5 @@
 import cv2
-from config import CAMERA_INDEX, FRAME_WIDTH, FRAME_HEIGHT
+from backend.core.config import CAMERA_INDEX, FRAME_WIDTH, FRAME_HEIGHT
 
 def open_webcam():
     cap = cv2.VideoCapture(CAMERA_INDEX)

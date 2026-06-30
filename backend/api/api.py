@@ -2,10 +2,16 @@ import os
 os.environ["OPENCV_IO_ENABLE_OPENEXR"] = "0"
 os.environ["DISPLAY"] = ""
 
-from dotenv import load_dotenv
-load_dotenv()
 
-from fastapi import FastAPI, UploadFile, File, Query, WebSocket, WebSocketDisconnect
+from fastapi import (
+    FastAPI,
+    UploadFile,
+    File,
+    Query,
+    WebSocket,
+    WebSocketDisconnect,
+    APIRouter
+)
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,16 +20,30 @@ import numpy as np
 import mediapipe as mp
 import base64
 
-from src.llm_feedback import get_ai_feedback
-from src.pose import get_pose_model, get_landmarks, draw_landmarks
-from src.angles import get_all_angles, reset_smoothing
-from src.analyzer import analyze_posture
-from src.feedback import draw_angles, draw_status
-from config import MAX_WIDTH
-from sessions.database import init_db, save_session
+from backend.ai.llm_feedback import get_ai_feedback
+from backend.ai.pose import get_pose_model, get_landmarks, draw_landmarks
+from backend.ai.angles import get_all_angles, reset_smoothing
+from backend.ai.analyzer import analyze_posture
+from backend.ai.feedback import draw_angles, draw_status
+from backend.core.config import (
+    MAX_WIDTH,
+    OUTPUT_TEMP,
+    OUTPUT_VIDEOS,
+)
+from backend.core.database import (
+    init_db,
+    save_session,
+    get_sessions
+)
+from dotenv import load_dotenv
+load_dotenv()
 
 # ── App setup ──────────────────────────────────────────
-app = FastAPI(title="PostureMed API")
+app = FastAPI(
+    title="PostureMed AI",
+    description="AI-powered physiotherapy posture analysis platform",
+    version="2.0"
+)
 
 @app.get("/favicon.ico")
 async def favicon():
@@ -41,10 +61,22 @@ app.add_middleware(
 )
 
 # ── Image endpoint ─────────────────────────────────────
+from fastapi import Form
 @app.post("/analyse/image")
 async def analyse_image(
     file: UploadFile = File(...),
-    exercise: str = Query(default="standing")
+
+patient_name: str = Form(...),
+
+patient_id: str = Form(...),
+
+age: int = Form(...),
+
+gender: str = Form(...),
+
+session_number: str = Form(...),
+
+exercise: str = Query(default="standing")
 ):
     contents = await file.read()
     nparr    = np.frombuffer(contents, np.uint8)
@@ -75,6 +107,19 @@ async def analyse_image(
     reset_smoothing()
     angles   = get_all_angles(landmarks)
     analysis = analyze_posture(angles, exercise=exercise)
+    print(angles)
+    print(analysis)
+
+    print("\n" + "=" * 60)
+    print("POSTURE ANALYSIS")
+    print("=" * 60)
+    print(f"Exercise   : {exercise}")
+    print(f"Score      : {analysis['score']}/100")
+    print(f"Status     : {analysis['status']}")
+    print(f"Severity   : {analysis['severity']}")
+    print(f"Confidence : {analysis['confidence']}%")
+    print(f"Issues     : {analysis['issues']}")
+    print("=" * 60 + "\n")
     frame    = draw_angles(frame, angles)
     frame    = draw_status(frame, analysis)
 
@@ -92,21 +137,56 @@ async def analyse_image(
         print("LLM Error:", e)
         ai_feedback = "AI feedback currently unavailable."
 
-    save_session(exercise, analysis, angles)
+    save_session(
+     patient_name,
+
+    patient_id,
+
+    age,
+
+    gender,
+
+    session_number,
+
+    exercise,
+
+    analysis,
+
+    angles,
+
+    ai_feedback
+)
 
     return JSONResponse({
-        "angles":      angles,
-        "analysis":    analysis,
-        "exercise":    exercise,
-        "ai_feedback": ai_feedback,
-        "image":       f"data:image/jpeg;base64,{img_b64}"
-    })
+    "success": True,
+
+    "exercise": exercise,
+
+    "angles": angles,
+
+    "analysis": analysis,
+
+    "ai_feedback": ai_feedback,
+
+    "image": f"data:image/jpeg;base64,{img_b64}"
+})
 
 # ── Video endpoint ─────────────────────────────────────
 @app.post("/analyse/video")
 async def analyse_video(
     file: UploadFile = File(...),
-    exercise: str = Query(default="standing")
+
+patient_name: str = Form(...),
+
+patient_id: str = Form(...),
+
+age: int = Form(...),
+
+gender: str = Form(...),
+
+session_number: str = Form(...),
+
+exercise: str = Query(default="standing")
 ):
     MAX_VIDEO_SIZE_MB = 50
     content = await file.read()
@@ -116,17 +196,17 @@ async def analyse_video(
             status_code=413
         )
 
-    os.makedirs("output/temp", exist_ok=True)
-    os.makedirs("output/annotated_videos", exist_ok=True)
+    os.makedirs(OUTPUT_TEMP, exist_ok=True)
+    os.makedirs(OUTPUT_VIDEOS, exist_ok=True)
 
-    temp_path = f"output/temp/{file.filename}"
-    out_path  = f"output/annotated_videos/annotated_{file.filename}"
+    temp_path = OUTPUT_TEMP / file.filename
+    out_path = OUTPUT_VIDEOS / f"annotated_{file.filename}"
 
-    with open(temp_path, "wb") as f:
+    with open(str(temp_path), "wb") as f:
         f.write(content)
 
     pose   = get_pose_model(static_image_mode=False)
-    cap    = cv2.VideoCapture(temp_path)
+    cap    = cv2.VideoCapture(str(temp_path))
 
     orig_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     orig_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -140,7 +220,7 @@ async def analyse_video(
         save_w, save_h = orig_w, orig_h
 
     writer = cv2.VideoWriter(
-        out_path,
+        str(out_path),
         cv2.VideoWriter_fourcc(*'mp4v'),
         fps, (save_w, save_h)
     )
@@ -167,8 +247,19 @@ async def analyse_video(
         if landmarks:
             last_angles   = get_all_angles(landmarks)
             last_analysis = analyze_posture(last_angles, exercise=exercise)
+
+            print("\n" + "=" * 60)
+            print("VIDEO POSTURE ANALYSIS")
+            print("=" * 60)
+            print(f"Exercise   : {exercise}")
+            print(f"Score      : {last_analysis['score']}/100")
+            print(f"Status     : {last_analysis['status']}")
+            print(f"Severity   : {last_analysis['severity']}")
+            print(f"Confidence : {last_analysis['confidence']}%")
+            print(f"Issues     : {last_analysis['issues']}")
+            print("=" * 60 + "\n")
             frame = draw_angles(frame, last_angles)
-            frame = draw_status(frame, last_analysis)
+            
 
         writer.write(frame)
 
@@ -181,7 +272,7 @@ async def analyse_video(
         pass
 
     try:
-        os.remove(temp_path)
+        os.remove(str(temp_path))
     except OSError as e:
         print(f"Could not delete temp file: {e}")
 
@@ -191,15 +282,40 @@ async def analyse_video(
         print("LLM Error:", e)
         ai_feedback = "AI feedback currently unavailable."
 
-    save_session(exercise, last_analysis, last_angles)
+    save_session(
+
+    patient_name,
+
+    patient_id,
+
+    age,
+
+    gender,
+
+    session_number,
+
+    exercise,
+
+    last_analysis,
+
+    last_angles,
+
+    ai_feedback
+)
 
     return JSONResponse({
-        "angles":      last_angles,
-        "analysis":    last_analysis,
-        "exercise":    exercise,
-        "ai_feedback": ai_feedback,
-        "video_url":   f"/output/annotated_videos/annotated_{file.filename}"
-    })
+    "success": True,
+
+    "exercise": exercise,
+
+    "angles": last_angles,
+
+    "analysis": last_analysis,
+
+    "ai_feedback": ai_feedback,
+
+    "video_url": f"/output/annotated_videos/annotated_{file.filename}"
+})
 
 # ── WebSocket live feed ────────────────────────────────
 @app.websocket("/ws/live")
@@ -267,23 +383,7 @@ async def serve_frontend():
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
-# ── Sessions endpoint ──────────────────────────────────
+
 @app.get("/sessions")
-def get_sessions():
-    import sqlite3, json
-    conn = sqlite3.connect("posturemed.db")
-    rows = conn.execute(
-        "SELECT id, timestamp, exercise, status, angles, issues FROM sessions ORDER BY id DESC LIMIT 50"
-    ).fetchall()
-    conn.close()
-    return [
-        {
-            "id":        r[0],
-            "timestamp": r[1],
-            "exercise":  r[2],
-            "status":    r[3],
-            "angles":    json.loads(r[4]),
-            "issues":    json.loads(r[5])
-        }
-        for r in rows
-    ]
+def session_history():
+    return get_sessions()
